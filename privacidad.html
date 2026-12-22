@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Política de privacidad — Zumbidos</title>
-<meta name="description" content="Zumbidos es una app para Android que manda avisos cortos —un emoticono y un nivel de urgencia— a tu gente cercana, por Wi‑Fi o por internet. Con SOS, walkie talkie y chat de plaza. Sin cuenta y cifrada.">
+<meta name="description" content="Zumbidos es una app para Android que manda avisos cortos —un emoticono y un nivel de urgencia— a tu gente cercana, por Wi‑Fi, Bluetooth o internet. Con SOS, walkie talkie y chat de plaza. Sin cuenta y cifrada.">
 <meta property="og:title" content="Zumbidos — avisos sin palabras para tu gente">
 <meta property="og:description" content="Un emoticono, un nivel de urgencia y listo. Sin escribir, sin cuenta, cifrado. Para Android.">
 <meta property="og:image" content="img/icono.png">
@@ -151,6 +151,10 @@
   <p>Para que tus contactos te encuentren, la app anuncia su presencia en la red Wi‑Fi local con un identificador que cambia y que solo tus contactos pueden reconocer. No incluye tu nombre.</p>
   <p>Si alguien activa en su teléfono el modo «relé» para su red, ese teléfono solo pasa sobres cifrados entre los teléfonos de esa red: no puede abrirlos ni los guarda.</p>
 
+  <h2>Por Bluetooth (modo «Sin señal»)</h2>
+  <p>Cuando no hay Wi‑Fi ni internet (o si elegís «Siempre»), la app usa Nearby Connections de Google Play Services para conectarse por Bluetooth con teléfonos cercanos que tengan Zumbidos. Se anuncia con un nombre al azar que cambia y no incluye tu nombre. Todo lo que pasa por ahí va cifrado.</p>
+  <p>Con «Ayudar a reenviar» activado, tu teléfono puede pasar SOS y zumbidos Alto de otras personas hacia sus contactos: guarda como máximo 50 sobres cifrados, por hasta 2 horas, que no puede abrir ni saber de quién son. Lo podés apagar en Configuración → Conexión.</p>
+
   <h2>Por internet</h2>
   <p>Si activás «Recibir por internet», los zumbidos viajan a través de un servicio de mensajería en tiempo real de Supabase (Supabase, Inc.), que funciona como cartero. Pasa sobres cifrados que no puede abrir y no los guarda. Como cualquier servidor, recibe datos técnicos de la conexión, como la dirección IP y la hora. Para que tus contactos vean si estás en línea, se usa un buzón identificado por un valor derivado de tu clave pública, no por tu nombre.</p>
   <p>Si instalaste la app desde Google Play, las actualizaciones llegan por Google Play (Google LLC), según su propia política de privacidad. En la versión que se instala desde nuestro enlace, la app consulta las versiones publicadas en GitHub (GitHub, Inc.), que también recibe los datos técnicos de esa conexión.</p>
@@ -159,6 +163,7 @@
   <ul>
     <li><b>Notificaciones y mostrar encima de otras apps:</b> para avisarte de un zumbido aunque estés usando otra app.</li>
     <li><b>Ubicación:</b> solo cuando mandás tu ubicación a alguien o durante un SOS propio. Para «En vivo» y el SOS, el servicio en primer plano sigue tomándola con la pantalla apagada, siempre con una notificación visible.</li>
+    <li><b>Dispositivos cercanos y Bluetooth:</b> para el modo «Sin señal». Android también pide el permiso de ubicación para buscar teléfonos cercanos por Bluetooth; la app no usa ni guarda tu ubicación para esto.</li>
     <li><b>Micrófono:</b> solo mientras mantenés el botón del walkie talkie.</li>
     <li><b>Cámara:</b> solo para escanear el código QR de un contacto. No se guardan imágenes.</li>
     <li><b>Red y Wi‑Fi, servicio en primer plano, inicio con el teléfono y uso de batería:</b> para seguir recibiendo con la app cerrada.</li>
