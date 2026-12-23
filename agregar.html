@@ -45,15 +45,17 @@
     <div class="avatar" id="avatar" aria-hidden="true">👤</div>
     <h1 id="titulo">Te invitaron a Zumbidos</h1>
     <p class="gris" id="bajada">Avisos sin palabras para tu gente: un emoticono y un nivel de urgencia.</p>
+    <p class="gris">El enlace vale 24 horas.</p>
 
     <a class="boton verde" id="abrir" href="#">Agregar en Zumbidos</a>
-    <a class="boton" href="https://github.com/euroluar/zumbidos-actualizaciones/releases/download/ultima/zumbidos.apk">Descargar Zumbidos (Android)</a>
+    <a class="boton" href="https://play.google.com/store/apps/details?id=py.zumbidos.app">Descargar en Google Play</a>
     <button class="boton claro" id="copiar" type="button">Copiar código</button>
     <p class="gris oculto" id="copiado" role="status">Código copiado. Pegalo en Zumbidos → Nuevo contacto → Pegar.</p>
 
     <ol>
       <li>Si ya tenés Zumbidos, tocá <b>Agregar en Zumbidos</b>.</li>
-      <li>Si no la tenés, descargala e instalala. Después volvé a WhatsApp y tocá el enlace otra vez.</li>
+      <li>Si no la tenés, instalala desde Google Play. Después volvé a WhatsApp y tocá el enlace otra vez.</li>
+      <li>Si Play dice que no está disponible, la app todavía está en prueba: <a href="https://groups.google.com/g/zum-testers">unite al grupo</a>, después tocá «Become a tester» <a href="https://play.google.com/apps/testing/py.zumbidos.app">en esta página</a> y volvé a intentar.</li>
       <li>Si el botón no abre la app, copiá el código y pegalo en Zumbidos → Nuevo contacto → Pegar.</li>
     </ol>
   </section>
@@ -103,7 +105,7 @@
   abrir.href = android
     // Sin la app instalada, Chrome va directo a la descarga.
     ? 'intent://agregar?' + consulta + '#Intent;scheme=zumbidos;package=py.zumbidos.app;S.browser_fallback_url='
-      + encodeURIComponent('https://github.com/euroluar/zumbidos-actualizaciones/releases/download/ultima/zumbidos.apk') + ';end'
+      + encodeURIComponent('https://play.google.com/store/apps/details?id=py.zumbidos.app') + ';end'
     : 'zumbidos://agregar?' + consulta;
 
   document.getElementById('copiar').addEventListener('click', function () {
