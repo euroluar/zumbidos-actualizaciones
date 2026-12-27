@@ -54,8 +54,13 @@
   .demo .medidor { position: relative; height: 16px; background: #fff; border-radius: 99px; overflow: hidden; }
   .demo .relleno { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--bajo); }
   .demo .marca { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--cielo); }
-  .demo .niveles { position: relative; height: 22px; margin-top: 6px; font-size: .85rem; font-weight: 700; color: var(--gris); }
-  .demo .niveles span { position: absolute; }
+  .demo .selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .demo .selector button { min-height: 48px; border-radius: 12px; border: 3px solid #D5DEE9; background: #fff; font: inherit; font-weight: 700; color: var(--gris); cursor: pointer; }
+  .demo .selector button[aria-checked="true"] { color: #fff; border-color: transparent; }
+  .demo .selector button[data-n="low"][aria-checked="true"] { background: var(--bajo); }
+  .demo .selector button[data-n="medium"][aria-checked="true"] { background: var(--medio); }
+  .demo .selector button[data-n="high"][aria-checked="true"] { background: var(--alto); }
+  .demo .selector button:focus-visible, .demo .tecla:focus-visible { outline: 3px solid var(--azul, #1d4ed8); outline-offset: 3px; }
   .demo .tecla { margin: 18px auto 14px; width: 210px; height: 210px; border-radius: 40px; background: #fff; border: 5px solid #D5DEE9;
     display: grid; place-items: center; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
     box-shadow: inset 0 -8px 0 rgba(0,0,0,.08); transition: transform .08s; }
@@ -133,12 +138,16 @@
       </div>
 
       <div class="demo" aria-labelledby="demo-titulo">
-        <h2 id="demo-titulo" style="font-size:1.15rem;margin-bottom:16px">Probalo: mantené apretado</h2>
-        <div class="medidor" aria-hidden="true"><div class="relleno" id="relleno"></div><span class="marca" style="left:50%"></span><span class="marca" style="left:83.3%"></span></div>
-        <div class="niveles" aria-hidden="true"><span style="left:0">Bajo</span><span style="left:66.6%;transform:translateX(-50%)">Medio</span><span style="right:0">Alto</span></div>
+        <h2 id="demo-titulo" style="font-size:1.15rem;margin-bottom:16px">Probalo: elegí el nivel y tocá</h2>
+        <div class="selector" role="radiogroup" aria-label="Nivel del zumbido">
+          <button type="button" role="radio" data-n="low" aria-checked="true">Bajo</button>
+          <button type="button" role="radio" data-n="medium" aria-checked="false">Medio</button>
+          <button type="button" role="radio" data-n="high" aria-checked="false">Alto</button>
+        </div>
+        <div class="medidor" aria-hidden="true"><div class="relleno" id="relleno"></div></div>
         <button class="tecla" id="tecla" type="button" aria-describedby="demo-ayuda"><img src="img/zumbido.webp" alt="Botón de zumbido"></button>
         <div class="estado" id="estado" aria-live="polite">&nbsp;</div>
-        <div class="ayuda" id="demo-ayuda">Un toque es bajo; 3 segundos, medio; 5 segundos, alto. Así se elige en la app.</div>
+        <div class="ayuda" id="demo-ayuda">Bajo y Medio se mandan con un toque. Alto pide mantener apretado 1 segundo, para no mandarlo sin querer. Deslizá el dedo fuera del botón para cancelar.</div>
       </div>
     </div>
   </div>
@@ -156,8 +165,8 @@
         </li>
         <li>
           <span class="num">2</span>
-          <h3>Elegí el emoticono y mantené apretado</h3>
-          <p>Cuanto más tiempo apretás, más urgente es. Si te arrepentís, deslizá el dedo fuera del botón.</p>
+          <h3>Elegí el emoticono y el nivel, y tocá</h3>
+          <p>Bajo, Medio o Alto: el nivel queda recordado para cada contacto. El Alto pide mantener 1 segundo. Si te arrepentís, deslizá el dedo fuera del botón.</p>
           <img class="pantalla" src="img/enviar.webp" alt="Pantalla de envío con emoticonos, barra de nivel y botón de zumbido" loading="lazy" width="260">
         </li>
         <li>
@@ -252,31 +261,53 @@
 </footer>
 
 <script>
-  // Demostración del botón: el nivel depende de cuánto se mantiene apretado (igual que en la app).
+  // Demostración del botón, igual que en la app: se elige el nivel y se toca; el Alto pide mantener 1 segundo.
   (() => {
     const tecla = document.getElementById('tecla'), relleno = document.getElementById('relleno'), estado = document.getElementById('estado');
-    const MEDIO = 3000, ALTO = 5000, TOPE = 6000;
+    const botones = [...document.querySelectorAll('.selector button')];
+    const ALTO_MS = 1000;
     const niveles = { low: ['Bajo', 'var(--bajo)'], medium: ['Medio', 'var(--medio)'], high: ['Alto', 'var(--alto)'] };
-    const nivel = (ms) => (ms >= ALTO ? 'high' : ms >= MEDIO ? 'medium' : 'low');
-    let inicio = 0, cuadro = 0, apretado = false;
-    const tic = () => {
-      const t = performance.now() - inicio, n = nivel(t);
-      relleno.style.width = Math.min(t / TOPE, 1) * 100 + '%';
-      relleno.style.background = niveles[n][1];
-      estado.textContent = 'Soltá para enviar: ' + niveles[n][0];
-      estado.style.color = niveles[n][1];
-      cuadro = requestAnimationFrame(tic);
+    let nivel = 'low', inicio = 0, cuadro = 0, apretado = false, listo = false, fuera = false;
+    const elegir = (n, foco) => {
+      nivel = n;
+      botones.forEach((b) => { const si = b.dataset.n === n; b.setAttribute('aria-checked', si); b.tabIndex = si ? 0 : -1; if (si && foco) b.focus(); });
+      relleno.style.width = '0'; estado.innerHTML = '&nbsp;';
     };
-    const empezar = (e) => { if (apretado) return; e.preventDefault(); apretado = true; inicio = performance.now(); tecla.classList.add('apretada'); cuadro = requestAnimationFrame(tic); };
+    botones.forEach((b, i) => {
+      b.addEventListener('click', () => elegir(b.dataset.n));
+      b.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (d) { e.preventDefault(); elegir(botones[(i + d + 3) % 3].dataset.n, true); }
+      });
+    });
+    elegir('low');
+    const tic = () => {
+      const p = Math.min((performance.now() - inicio) / ALTO_MS, 1);
+      relleno.style.width = p * 100 + '%';
+      if (p >= 1 && !listo) { listo = true; estado.textContent = 'Soltá para enviar'; navigator.vibrate?.(30); }
+      if (p < 1) cuadro = requestAnimationFrame(tic);
+    };
+    const empezar = (e) => {
+      if (apretado) return; e.preventDefault(); apretado = true; fuera = false;
+      listo = nivel !== 'high'; tecla.classList.add('apretada');
+      relleno.style.background = niveles[nivel][1]; estado.style.color = niveles[nivel][1];
+      if (nivel === 'high') { inicio = performance.now(); estado.textContent = 'Mantené apretado…'; cuadro = requestAnimationFrame(tic); }
+      else { relleno.style.width = '100%'; estado.innerHTML = '&nbsp;'; }
+    };
     const soltar = () => {
       if (!apretado) return; apretado = false; cancelAnimationFrame(cuadro); tecla.classList.remove('apretada');
-      const n = nivel(performance.now() - inicio);
-      estado.textContent = '¡Zumbido ' + niveles[n][0].toLowerCase() + ' enviado! (es una demostración)';
-      setTimeout(() => { if (!apretado) { relleno.style.width = '0'; } }, 900);
+      if (fuera) estado.textContent = 'Cancelado';
+      else if (!listo) estado.textContent = 'Para el Alto, mantené 1 segundo';
+      else estado.textContent = '¡Zumbido ' + niveles[nivel][0].toLowerCase() + ' enviado! (es una demostración)';
+      setTimeout(() => { if (!apretado) relleno.style.width = '0'; }, 900);
     };
     tecla.addEventListener('pointerdown', (e) => { tecla.setPointerCapture?.(e.pointerId); empezar(e); });
+    tecla.addEventListener('pointermove', (e) => {
+      if (!apretado) return; const r = tecla.getBoundingClientRect();
+      fuera = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    });
     tecla.addEventListener('pointerup', soltar);
-    tecla.addEventListener('pointercancel', soltar);
+    tecla.addEventListener('pointercancel', () => { fuera = true; soltar(); });
     tecla.addEventListener('contextmenu', (e) => e.preventDefault());
     tecla.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) empezar(e); });
     tecla.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') soltar(); });
